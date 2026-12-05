@@ -111,6 +111,8 @@ Le banc couvre :
 - **une classe par codeur** : 28 MODCOD DVB-S2 + 55 valeurs PLS DVB-S2X
   (normales ou courtes) + la classe `AUTRE`, soit 84 classes ;
 - **3 tests par classe**, soit 252 cas au total ;
+- des SNR de test réglables via la variable globale `TEST_SNR_DB` en tête de
+  `test_bench.py` ;
 - des rotations globales `k·π/2` et des départs hors SOF ;
 - une matrice de confusion complète 84×84 (lignes = vérité, colonnes =
   détecté), affichée dans le terminal et exportable en CSV ;

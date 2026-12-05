@@ -22,13 +22,19 @@ from dvb_tables import S2_MODCOD_TABLE, S2X_MODCOD_TABLE
 
 N_TESTS_PER_CLASS = 3
 
+# SNR de test (dB) pour chacun des trois profils.
+# Variable globale isolée : modifier ce tuple suffit à changer les
+# conditions de bruit de l'ensemble du banc de test.
+TEST_SNR_DB = (10.0, 3.0, -2.0)
+assert len(TEST_SNR_DB) == N_TESTS_PER_CLASS
+
 # Profils : (snr_db, pilots, frame_type, start_offset)
 # La rotation k*pi/2 est affectée cycliquement par classe pour couvrir les
 # quatre hypothèses sur l'ensemble du banc.
 TEST_PROFILES = [
-    (10.0, 0, 'NORMAL',   0),
-    ( 3.0, 1, 'SHORT',   37),
-    (-2.0, 0, 'NORMAL', 101),
+    (TEST_SNR_DB[0], 0, 'NORMAL',   0),
+    (TEST_SNR_DB[1], 1, 'SHORT',   37),
+    (TEST_SNR_DB[2], 0, 'NORMAL', 101),
 ]
 assert len(TEST_PROFILES) == N_TESTS_PER_CLASS
 
