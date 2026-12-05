@@ -226,7 +226,7 @@ def build_codebooks():
     s2x_codes : {(pls_no_pilots, pilots): ndarray(64)}
     """
     s2_codes = {}
-    for modcod in range(32):
+    for modcod in sorted(S2_MODCOD_TABLE):
         for short in (0, 1):
             for pilots in (0, 1):
                 s2_codes[(modcod, short, pilots)] = encode_pls_s2(

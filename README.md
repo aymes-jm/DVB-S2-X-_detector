@@ -108,15 +108,23 @@ python3 test_bench.py resultats.csv       # + export CSV
 
 Le banc couvre :
 
-- 5 tests par MODCOD DVB-S2 (28 MODCOD) et par MODCOD DVB-S2X (59 MODCOD) ;
-- 5 tests par sous-famille non-DVB : bruit, QPSK aléatoire, trames corrompues
-  (PLS bruité, en-tête tronqué, SOF bruité) ;
+- **une classe par codeur** : 28 MODCOD DVB-S2 + 55 valeurs PLS DVB-S2X
+  (normales ou courtes) + la classe `AUTRE`, soit 84 classes ;
+- **3 tests par classe**, soit 252 cas au total ;
 - des rotations globales `k·π/2` et des départs hors SOF ;
-- la matrice de confusion, les métriques par classe, l'identification exacte
-  du MODCOD et la validité du flag pilotes.
+- une matrice de confusion complète 84×84 (lignes = vérité, colonnes =
+  détecté), affichée dans le terminal et exportable en CSV ;
+- les confusions hors diagonale, le bilan par classe, les métriques par
+  norme et la validité du flag pilotes.
 
-Résultat attendu : `Accuracy globale 1.000`, tous les MODCOD identifiés et
-`Flag pilotes : 100 %`.
+La classe `AUTRE` regroupe le bruit, le QPSK aléatoire et un flux corrompu
+(PLS bruité, SOF bruité, en-tête tronqué).
+
+Résultat attendu : `Accuracy globale 1.000`, `84/84` classes parfaitement
+identifiées et `Flag pilotes : 100 %`.
+
+Le CSV contient la matrice complète, sa légende, le bilan par norme et le
+détail de chaque cas.
 
 ## Limites
 
