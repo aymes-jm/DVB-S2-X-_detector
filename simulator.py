@@ -1,13 +1,13 @@
 """
 Simulateur de flux DVB-S2 / DVB-S2X.
 
-Produit un flux IQ complexe (ou float32 entrelacé) à un échantillon par
-symbole (sps=1), ou sur-échantillonné et filtré SRRC si sps > 1.
-Le détecteur, lui, travaille à l'instant de décision (sps = 1).
+Produit directement des symboles synchronisés à un échantillon par symbole,
+déjà filtrés en émission et en réception (Tx/Rx). Aucun sur-échantillonnage
+ni filtrage SRRC n'est appliqué : le flux est fourni à l'instant de décision,
+tel que l'attend le détecteur.
 """
 
 import numpy as np
-from scipy import signal
 
 from dvb_tables import (
     FEC_LEN_NORMAL, FEC_LEN_SHORT, SLOT_LEN, PILOT_BLOCK,
@@ -19,17 +19,11 @@ PILOT_SYMBOL = (1.0 + 1.0j) / np.sqrt(2.0)
 
 
 class DVB_Simulator:
-    def __init__(self, sps=1, rolloff=0.35, snr_db=5.0, seed=None):
+    def __init__(self, snr_db=5.0, seed=None):
         """
-        sps      : échantillons par symbole (1 = symbole déjà à l'instant
-                   de décision, cas utilisé par le détecteur)
-        rolloff  : facteur de rolloff SRRC (utilisé seulement si sps > 1)
-        snr_db   : SNR par symbole
+        snr_db : SNR par symbole
+        seed   : graine du générateur aléatoire
         """
-        if sps < 1:
-            raise ValueError("sps doit être >= 1")
-        self.sps = int(sps)
-        self.rolloff = float(rolloff)
         self.snr_db = float(snr_db)
         self.rng = np.random.default_rng(seed)
 
@@ -108,7 +102,7 @@ class DVB_Simulator:
         return self._add_noise(frame)
 
     # ------------------------------------------------------------
-    # Bruit et filtrage
+    # Bruit
     # ------------------------------------------------------------
     def _add_noise(self, symbols):
         sig_power = float(np.mean(np.abs(symbols) ** 2))
@@ -118,37 +112,6 @@ class DVB_Simulator:
             + 1j * self.rng.standard_normal(len(symbols))
         )
         return symbols + noise
-
-    def _srrc_filter(self):
-        """Filtre SRRC normalisé en énergie."""
-        n_taps = 10 * self.sps + 1
-        t = np.arange(-(n_taps // 2), n_taps // 2 + 1) / float(self.sps)
-        beta = self.rolloff
-        h = np.zeros_like(t)
-        for i, ti in enumerate(t):
-            if abs(ti) < 1e-9:
-                h[i] = 1.0 - beta + 4.0 * beta / np.pi
-            elif beta > 0 and abs(abs(ti) - 1.0 / (4.0 * beta)) < 1e-9:
-                h[i] = (beta / np.sqrt(2.0)) * (
-                    (1.0 + 2.0 / np.pi) * np.sin(np.pi / (4.0 * beta))
-                    + (1.0 - 2.0 / np.pi) * np.cos(np.pi / (4.0 * beta))
-                )
-            else:
-                num = (
-                    np.sin(np.pi * ti * (1.0 - beta))
-                    + 4.0 * beta * ti * np.cos(np.pi * ti * (1.0 + beta))
-                )
-                den = np.pi * ti * (1.0 - (4.0 * beta * ti) ** 2)
-                h[i] = num / den
-        h /= np.sqrt(np.sum(h ** 2))
-        return h
-
-    def _pulse_shape(self, symbols):
-        if self.sps <= 1:
-            return symbols
-        upsampled = np.zeros(len(symbols) * self.sps, dtype=complex)
-        upsampled[::self.sps] = symbols
-        return signal.convolve(upsampled, self._srrc_filter(), mode="same")
 
     # ------------------------------------------------------------
     # Flux
@@ -160,7 +123,7 @@ class DVB_Simulator:
             self.generate_frame(standard, modcod, pilots, frame_type)
             for _ in range(n_frames)
         ]
-        return self._pulse_shape(np.concatenate(frames))
+        return np.concatenate(frames)
 
     def to_binary(self, symbols):
         """Convertit en float32 entrelacé little-endian (I,Q,I,Q,...)."""

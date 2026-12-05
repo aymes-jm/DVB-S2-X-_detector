@@ -173,9 +173,7 @@ def generate_signal(case, seed):
         # Pour DVB-S2X, le type de FECFRAME est imposé par la Table 17a.
         if standard == 'S2X':
             frame_type = S2X_MODCOD_TABLE[params['modcod']][2]
-        sim = DVB_Simulator(
-            sps=1, snr_db=params['snr_db'], seed=seed
-        )
+        sim = DVB_Simulator(snr_db=params['snr_db'], seed=seed)
         core = sim.generate_stream(
             n_frames=3,
             standard=standard,
@@ -185,9 +183,7 @@ def generate_signal(case, seed):
         )
 
     elif kind == 'broken':
-        sim = DVB_Simulator(
-            sps=1, snr_db=params['snr_db'], seed=seed
-        )
+        sim = DVB_Simulator(snr_db=params['snr_db'], seed=seed)
         frames = [
             sim.generate_frame(
                 standard=params['standard'],

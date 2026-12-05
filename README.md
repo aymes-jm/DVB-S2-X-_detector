@@ -26,9 +26,9 @@ le saut de phase π/2 des MODCOD S2X (`b0 = 1`).
 | Fichier | Rôle |
 |---|---|
 | `dvb_tables.py` | Tables officielles, encodage PLS, longueurs de trame, helpers π/2-BPSK |
-| `simulator.py` | Générateur de flux IQ (trames, pilotes, bruit, SRRC optionnel) |
+| `simulator.py` | Générateur de symboles IQ synchronisés (trames, pilotes, bruit) |
 | `detector.py` | Détection SOF + PLS, gestion de l'ambiguïté de phase |
-| `test_bench.py` | Banc de test : 5 cas par MODCOD, cas non-DVB, métriques |
+| `test_bench.py` | Banc de test : 3 cas par classe, matrice de confusion 84×84 |
 
 ## Installation
 
@@ -47,7 +47,7 @@ from simulator import DVB_Simulator
 from detector import DVB_Detector
 
 # Flux DVB-S2X, QPSK 11/20, avec pilotes, 3 trames, SNR 8 dB
-sim = DVB_Simulator(sps=1, snr_db=8.0, seed=1)
+sim = DVB_Simulator(snr_db=8.0, seed=1)
 iq = sim.generate_stream(
     n_frames=3,
     standard="S2X",
@@ -130,9 +130,9 @@ détail de chaque cas.
 
 ## Limites
 
-- Le détecteur travaille à 1 échantillon/symbole ; le sur-échantillonnage
-  SRRC du simulateur (`sps > 1`) sert uniquement à produire des signaux
-  réalistes, pas à tester le détecteur.
+- Le simulateur fournit directement des symboles synchronisés à
+  1 échantillon/symbole, déjà filtrés en émission et en réception (Tx/Rx) :
+  il ne modélise ni sur-échantillonnage ni filtrage SRRC.
 - La charge utile est générée comme une constellation PSK du bon ordre : seul
   l'en-tête porte l'information analysée.
 - Les trames VL-SNR DVB-S2X (PLS 129/131) ne sont pas couvertes.
