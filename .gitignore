@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Environnements virtuels
+.venv/
+venv/
+
+# Sorties du banc de test
+*.csv
+*.bin
+
+# Éditeurs
+.idea/
+.vscode/
